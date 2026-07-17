@@ -11,7 +11,7 @@ const TABS = [
 export default function TabBar({ active, onChange }) {
   return (
     <nav
-      className="fixed bottom-0 left-0 right-0 border-t backdrop-blur"
+      className="md:hidden fixed bottom-0 left-0 right-0 border-t backdrop-blur z-40"
       style={{ background: 'rgba(18,21,27,0.92)', borderColor: 'var(--ink-line)' }}
     >
       <div className="max-w-md mx-auto grid grid-cols-5">

@@ -1,81 +1,46 @@
-import { useEffect, useRef, useState } from 'react'
-import { Play, Pause, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
+import { Play } from 'lucide-react'
+import FocusOverlay from './FocusOverlay'
 
 const PRESETS = [25, 45, 90]
 
-export default function FocusTimer() {
+export default function FocusTimer({ onSessionComplete }) {
   const [minutes, setMinutes] = useState(25)
-  const [secondsLeft, setSecondsLeft] = useState(25 * 60)
-  const [running, setRunning] = useState(false)
-  const intervalRef = useRef(null)
-
-  useEffect(() => {
-    if (running) {
-      intervalRef.current = setInterval(() => {
-        setSecondsLeft(s => {
-          if (s <= 1) {
-            clearInterval(intervalRef.current)
-            setRunning(false)
-            try { new Audio().play().catch(() => {}) } catch {}
-            if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-              new Notification('Focus block done', { body: 'Time to check in on your task.' })
-            }
-            return 0
-          }
-          return s - 1
-        })
-      }, 1000)
-    }
-    return () => clearInterval(intervalRef.current)
-  }, [running])
-
-  function setPreset(m) {
-    setMinutes(m)
-    setSecondsLeft(m * 60)
-    setRunning(false)
-  }
-
-  function reset() {
-    setSecondsLeft(minutes * 60)
-    setRunning(false)
-  }
-
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, '0')
-  const ss = String(secondsLeft % 60).padStart(2, '0')
+  const [active, setActive] = useState(false)
 
   return (
-    <div className="rounded-2xl p-4 flex items-center justify-between" style={{ background: 'var(--ink-surface)', border: '1px solid var(--ink-line)' }}>
-      <div>
-        <p className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>Focus timer</p>
-        <p className="font-display text-2xl tabular-nums mt-0.5">{mm}:{ss}</p>
-        <div className="flex gap-1.5 mt-2">
-          {PRESETS.map(p => (
-            <button
-              key={p}
-              onClick={() => setPreset(p)}
-              className="text-[10px] px-2 py-1 rounded-md"
-              style={{
-                background: minutes === p ? 'var(--grid-dim)' : 'var(--ink-surface-2)',
-                color: minutes === p ? 'var(--grid)' : 'var(--ink-muted)',
-              }}
-            >
-              {p}m
-            </button>
-          ))}
-        </div>
-      </div>
-      <div className="flex items-center gap-2">
-        <button onClick={reset} className="p-2.5 rounded-full" style={{ background: 'var(--ink-surface-2)' }}>
-          <RotateCcw size={15} color="var(--ink-muted)" />
-        </button>
+    <>
+      <div className="flex items-center gap-2 mb-4">
+        {PRESETS.map(p => (
+          <button
+            key={p}
+            onClick={() => setMinutes(p)}
+            className="text-xs px-3 py-1.5 rounded-full"
+            style={{
+              background: minutes === p ? 'var(--grid-dim)' : 'var(--ink-surface)',
+              color: minutes === p ? 'var(--grid)' : 'var(--ink-muted)',
+              border: `1px solid ${minutes === p ? 'var(--grid)' : 'var(--ink-line)'}`,
+            }}
+          >
+            {p}m
+          </button>
+        ))}
         <button
-          onClick={() => setRunning(r => !r)}
-          className="p-3 rounded-full"
-          style={{ background: 'var(--grid)' }}
+          onClick={() => setActive(true)}
+          className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-full ml-auto"
+          style={{ background: 'var(--grid)', color: '#0c1512' }}
         >
-          {running ? <Pause size={16} color="#0c1512" /> : <Play size={16} color="#0c1512" />}
+          <Play size={12} /> Focus
         </button>
       </div>
-    </div>
+
+      {active && (
+        <FocusOverlay
+          minutes={minutes}
+          onClose={() => setActive(false)}
+          onFinish={() => { onSessionComplete?.(minutes); }}
+        />
+      )}
+    </>
   )
 }

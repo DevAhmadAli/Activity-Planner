@@ -1,6 +1,8 @@
 import { Flame } from 'lucide-react'
 
-export default function InsightsView({ sessions, activeDates, categories, tags }) {
+const MOOD_EMOJI = { 1: '😞', 2: '😕', 3: '😐', 4: '🙂', 5: '😄' }
+
+export default function InsightsView({ sessions, activeDates, categories, tags, dailyMeta = {} }) {
   const totalsByCategory = {}
   const totalsByTag = {}
   let totalMinutes = 0
@@ -24,6 +26,8 @@ export default function InsightsView({ sessions, activeDates, categories, tags }
         <StatCard label="Total logged" value={`${(totalMinutes / 60).toFixed(1)}h`} />
         <StatCard label="Streak" value={`${streak} day${streak === 1 ? '' : 's'}`} icon={<Flame size={14} color="var(--lamp)" />} />
       </div>
+
+      <Last7DaysMood dailyMeta={dailyMeta} />
 
       <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ink-muted)' }}>By category</p>
       <div className="space-y-2.5 mb-6">
@@ -79,6 +83,31 @@ function StatCard({ label, value, icon }) {
       <div className="flex items-center gap-1.5 mt-1">
         {icon}
         <p className="font-display text-2xl">{value}</p>
+      </div>
+    </div>
+  )
+}
+
+function Last7DaysMood({ dailyMeta }) {
+  const days = Array.from({ length: 7 }).map((_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (6 - i))
+    const key = d.toISOString().slice(0, 10)
+    const mood = dailyMeta[key]?.reflection?.mood
+    return { label: d.toLocaleDateString(undefined, { weekday: 'narrow' }), mood }
+  })
+  const hasAny = days.some(d => d.mood)
+  if (!hasAny) return null
+  return (
+    <div className="mb-6">
+      <p className="text-xs font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--ink-muted)' }}>Mood, last 7 days</p>
+      <div className="flex justify-between rounded-2xl p-3" style={{ background: 'var(--ink-surface)', border: '1px solid var(--ink-line)' }}>
+        {days.map((d, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <span className="text-lg">{d.mood ? MOOD_EMOJI[d.mood] : '·'}</span>
+            <span className="text-[10px]" style={{ color: 'var(--ink-muted)' }}>{d.label}</span>
+          </div>
+        ))}
       </div>
     </div>
   )

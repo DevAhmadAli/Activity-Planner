@@ -35,3 +35,11 @@ vercel --prod
 - All data lives in the browser's `localStorage` — nothing is sent to a server.
 - The service worker caches the app after first load, so it works fully offline afterward.
 - Export/Import (JSON) available in Settings for backup or moving devices.
+
+## Design notes (latest revision)
+- **Responsive shell** — a fixed sidebar on desktop/tablet (`md:` breakpoint and up), a bottom tab bar on mobile. Same codebase, no separate builds.
+- **Decluttered timeline** — tasks are grouped into Morning / Afternoon / Evening / Night, with a thin category-colored left border instead of badges, and a completion count per section.
+- **Distraction-free focus mode** — starting a focus session opens a full-screen timer with nothing else on screen.
+- **Daily intention** — a one-line prompt at the top of Today: "what matters most today?"
+- **Evening reflection** — a lightweight mood + note check-in that appears after 6pm, feeding a 7-day mood trend in Insights.
+- **Settings as accordions** — grouped, collapsed by default, instead of one long scroll.

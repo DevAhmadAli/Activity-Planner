@@ -4,6 +4,7 @@ import { TEMPLATES, seedTasksFromTemplate, toMinutes, todayStr } from './lib/mod
 import Onboarding from './components/Onboarding'
 import TopBar from './components/TopBar'
 import TabBar from './components/TabBar'
+import Sidebar from './components/Sidebar'
 import TodayView from './components/TodayView'
 import PlannerView from './components/PlannerView'
 import LogView from './components/LogView'
@@ -36,6 +37,7 @@ export default function App() {
   const [errorLog, setErrorLog] = useLocalStorage('sf-errorlog', [])
   const [sessions, setSessions] = useLocalStorage('sf-sessions', [])
   const [activeDates, setActiveDates] = useLocalStorage('sf-activedates', [])
+  const [dailyMeta, setDailyMeta] = useLocalStorage('sf-dailymeta', {})
 
   const date = todayStr()
   const dateLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
@@ -62,6 +64,7 @@ export default function App() {
   }
 
   const tasks = tasksByDate[date] || []
+  const todayMeta = dailyMeta[date] || {}
 
   function setTasks(nextTasksOrFn) {
     const prev = tasksByDate[date] || []
@@ -84,8 +87,15 @@ export default function App() {
     setTasksByDate({ ...tasksByDate, [date]: next })
   }
 
+  function setIntention(text) {
+    setDailyMeta({ ...dailyMeta, [date]: { ...todayMeta, intention: text } })
+  }
+  function setReflection(val) {
+    setDailyMeta({ ...dailyMeta, [date]: { ...todayMeta, reflection: val } })
+  }
+
   function handleExport() {
-    const data = { categories, tags, powerEnabled, windows, anchorsEnabled, anchors, tasksByDate, plan, errorLog, sessions, activeDates, templateKey }
+    const data = { categories, tags, powerEnabled, windows, anchorsEnabled, anchors, tasksByDate, plan, errorLog, sessions, activeDates, templateKey, dailyMeta }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
@@ -113,6 +123,7 @@ export default function App() {
         if (data.errorLog) setErrorLog(data.errorLog)
         if (data.sessions) setSessions(data.sessions)
         if (data.activeDates) setActiveDates(data.activeDates)
+        if (data.dailyMeta) setDailyMeta(data.dailyMeta)
       } catch {
         alert('Could not read that file — make sure it is a StudyFlow export.')
       }
@@ -125,28 +136,35 @@ export default function App() {
   }
 
   return (
-    <div className="max-w-md mx-auto min-h-screen" style={{ background: 'var(--ink-bg)' }}>
-      <TopBar windows={windows} powerEnabled={powerEnabled} />
-      {tab === 'today' && (
-        <TodayView
-          tasks={tasks} setTasks={setTasks} windows={windows} powerEnabled={powerEnabled}
-          categories={categories} tags={tags} dateLabel={dateLabel}
-        />
-      )}
-      {tab === 'planner' && <PlannerView plan={plan} setPlan={setPlan} />}
-      {tab === 'log' && <LogView entries={errorLog} setEntries={setErrorLog} tags={tags} />}
-      {tab === 'insights' && <InsightsView sessions={sessions} activeDates={activeDates} categories={categories} tags={tags} />}
-      {tab === 'settings' && (
-        <SettingsView
-          categories={categories} setCategories={setCategories}
-          tags={tags} setTags={setTags}
-          powerEnabled={powerEnabled} setPowerEnabled={setPowerEnabled}
-          windows={windows} setWindows={setWindows}
-          anchorsEnabled={anchorsEnabled} setAnchorsEnabled={setAnchorsEnabled}
-          anchors={anchors} setAnchors={setAnchors}
-          onExport={handleExport} onImport={handleImport}
-        />
-      )}
+    <div style={{ background: 'var(--ink-bg)' }} className="min-h-screen">
+      <Sidebar active={tab} onChange={setTab} />
+      <div className="md:ml-56">
+        <div className="max-w-md md:max-w-2xl mx-auto md:px-8 md:py-2">
+          <TopBar windows={windows} powerEnabled={powerEnabled} />
+          {tab === 'today' && (
+            <TodayView
+              tasks={tasks} setTasks={setTasks} windows={windows} powerEnabled={powerEnabled}
+              categories={categories} tags={tags} dateLabel={dateLabel}
+              intention={todayMeta.intention} onIntentionChange={setIntention}
+              reflection={todayMeta.reflection} onReflectionChange={setReflection}
+            />
+          )}
+          {tab === 'planner' && <PlannerView plan={plan} setPlan={setPlan} />}
+          {tab === 'log' && <LogView entries={errorLog} setEntries={setErrorLog} tags={tags} />}
+          {tab === 'insights' && <InsightsView sessions={sessions} activeDates={activeDates} categories={categories} tags={tags} dailyMeta={dailyMeta} />}
+          {tab === 'settings' && (
+            <SettingsView
+              categories={categories} setCategories={setCategories}
+              tags={tags} setTags={setTags}
+              powerEnabled={powerEnabled} setPowerEnabled={setPowerEnabled}
+              windows={windows} setWindows={setWindows}
+              anchorsEnabled={anchorsEnabled} setAnchorsEnabled={setAnchorsEnabled}
+              anchors={anchors} setAnchors={setAnchors}
+              onExport={handleExport} onImport={handleImport}
+            />
+          )}
+        </div>
+      </div>
       <TabBar active={tab} onChange={setTab} />
     </div>
   )
