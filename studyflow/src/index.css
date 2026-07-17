@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@fontsource/fraunces/600.css";
+@import "@fontsource/fraunces/500-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
+
+:root {
+  --ink-bg: #12151b;
+  --ink-surface: #1a1f28;
+  --ink-surface-2: #212832;
+  --ink-line: #2b3340;
+  --ink-text: #eae7de;
+  --ink-muted: #8b93a1;
+  --lamp: #e8a33d;
+  --lamp-dim: #4a3d24;
+  --grid: #45c9c0;
+  --grid-dim: #1f3d3a;
+  --flag: #d9756b;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; }
+
+body {
+  background: var(--ink-bg);
+  color: var(--ink-text);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: none;
+}
+
+.font-display { font-family: 'Fraunces', Georgia, serif; }
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 currentColor; }
+  50% { opacity: 0.65; box-shadow: 0 0 8px 2px currentColor; }
+}
+.pulse-dot { animation: pulse-glow 2.4s ease-in-out infinite; }
+
+.active-glow {
+  box-shadow: 0 0 0 1px var(--glow-color, var(--grid)), 0 0 24px -6px var(--glow-color, var(--grid));
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--ink-line); border-radius: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
